@@ -1,1 +1,1 @@
-Esta es la pagina en la que hablas acerca de la pantalla
+El archivo retoOLED.py contiene las funciones necesarias para imprimir imágenes y datos en la pantalla OLED. 
