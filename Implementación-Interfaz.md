@@ -15,4 +15,4 @@ Los atributos utilizados y a funcionalidad de cada uno se muestran a continuaci�
 
 * **isPaused:** Este atributo es usado para definir si la canción actual se encuentra pausada (este atributo es usado principalmente en la pagina: **Funciones Mixer y VLC**).
 
-* **timerOLED: ** Este atributo sirve como timer para la pantalla OLED, esta permite volver a kostrar la información de la canción actual despues de ostrar el botón presionado. (el funcionamiento de este parámetro se encuentra explicado en la pagina: **Display OLED**). 
+* **timerOLED:** Este atributo sirve como timer para la pantalla OLED, esta permite volver a kostrar la información de la canción actual despues de ostrar el botón presionado. (el funcionamiento de este parámetro se encuentra explicado en la pagina: **Display OLED**). 
