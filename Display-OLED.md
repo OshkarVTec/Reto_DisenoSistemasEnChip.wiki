@@ -1,5 +1,5 @@
 El archivo retoOLED.py contiene las funciones necesarias para imprimir imágenes y datos en la pantalla OLED. 
-## Librerías
+# Librerías
 
 Las librerías utilizadas son las siguientes:
 * **Board**. Es una librería para GPIO. Sirve para identificar los puertos de entrada y salida de datos.
@@ -17,7 +17,7 @@ import adafruit_ssd1306
 from pathlib import Path
 from demo_opts import get_device
 ```
-## Configuración
+# Configuración
 
 Las siguientes líneas funcionan como configuración inicial de la pantalla, declarando los puertos y el tipo de comunicación, además de iniciar una imágen sobre la cual se puede escribir el texto.
 ```py
@@ -28,10 +28,11 @@ disp.show()
 image = Image.new('1', (128, 64))
 draw = ImageDraw.Draw(image)
 ```
-
-## Show info
+# Funciones
+* ## showInfo:
 
 Esta es la función encargada de mostrar la información de una canción. Recibe como parámetros los datos de la canción y los escribe sobre una imagen utilizando las funciones de PIL. Además dibuja un rectángulo vacío para borrar el contenido anterior de la pantalla.
+```py
 def showInfo(number, name, artist, album):
     disp.fill(0)
     disp.show()
@@ -48,11 +49,13 @@ def showInfo(number, name, artist, album):
     draw.text((1, 50), album, font = font1, fill = 255)
     disp.image(image)
     disp.show()
+```
 
-## Show number
+* ## showNumber:
 
 Esta función muestra un número en el centro de la pantalla. Funciona de la misma manera que la función showInfo, ya que recibe el número como tipo string.
 
+```py
 def showNumber(number):
     disp.fill(0)
     disp.show()
@@ -62,7 +65,12 @@ def showNumber(number):
     draw.text((40, 10), str(number), font = font1, fill = 255)
     disp.image(image)
     disp.show()
+```
+* ## Funciones de impresión de imagen:
 
+El resto de las funciones imprimen las distintas imágenes correspondientes al botón presionado. El funcionamiento de todas es igual, cambiando solo el archivo de imágen a mostrar. Utilizan la librería Luma para mostrar una imágen de 64x64 en el centro de la OLED.
+
+```py
 def randomOled():
     device = get_device()
     img_path = str(Path(__file__).resolve().parent.joinpath('images', 'random_oled.jpeg'))
@@ -122,3 +130,4 @@ def previousOled():
     posn = ((device.width - logo.width) // 2, 0)
     background.paste(logo, posn)
     device.display(background.convert(device.mode))
+```
