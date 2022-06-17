@@ -1,5 +1,5 @@
 # Implementación Interfaz
-Para la interfaz se uso el programa _Qt Designer_, al generar el archivo **.py** la interfaz es considerada como una clase, en el que los elementos gráficos utilizados en ella son considerados como atributos. Asimismo al ser una clase tiene sus propios métodos por cada funcionalidad que tiene, de la misma manera, cuando uno de los elementos que tiene es accionado se ejecuta alguna de estas funciones. Se detallará las clases a continuación.
+Para la interfaz se usó el programa _Qt Designer_, al generar el archivo **.py** la interfaz es considerada como una clase, en el que los elementos gráficos utilizados en ella son considerados como atributos. Asimismo al ser una clase tiene sus propios métodos por cada funcionalidad que tiene, de la misma manera, cuando uno de los elementos que tiene es accionado se ejecuta alguna de estas funciones. Se detallará las clases a continuación.
 
 ## Atributos
 Los atributos utilizados y a funcionalidad de cada uno se muestran a continuación:
