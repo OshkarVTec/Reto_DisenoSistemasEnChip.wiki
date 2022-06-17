@@ -168,7 +168,7 @@ def returnMonitor(self):
 ``` 
 
 ### playTimeChanged()
-Esta función se encarga de cambiar el _Playtime_ de la canción al valor modificado por el usuario en el _slider_ de la canción, este valor se encuentra en segundos, se manda a llamar a la función **setPlayTime()** con el valor del tiempo y si es qque la canción se esta reproduciendo o se encuentra en pausa (esta función se encuentra detallada en la pagina: **Funciones Mixer y VLC**).
+Esta función se encarga de cambiar el _Playtime_ de la canción al valor modificado por el usuario en el _slider_ de la canción, este valor se encuentra en segundos, se manda a llamar a la función **setPlayTime()** con el valor del tiempo y si es que la canción se esta reproduciendo o se encuentra en pausa (esta función se encuentra detallada en la pagina: **Funciones Mixer y VLC**).
 
 ```py
 def playTimeChanged(self):
@@ -193,7 +193,7 @@ def setSong(self, number):
     self.changeInformation(albumCover, duration)
 ```
 ### nextPressed()
-Esta función modifica el elemento del indice actual de la lista, cambiando su color a verde para así poder identificar que se encuentra en reproducción ese ítem en especifico, se cambia el _offset_ a 0 pára mostrar que la canción se esta iniciando.
+Esta función modifica el elemento del indice actual de la lista, cambiando su color a blanco para así poder identificar que el ítem que se encuentra actualmente reproduciendo cambiará por lo que la reproducción pasará a otra canción, se cambia el _offset_ a 0 para mostrar que la canción se esta iniciando.
 
 En caso de que el botón **Random** se encuentre activado se seleccionará un ítem aleatorio de la lista que sera la siguiente canción, en caso que no sea así entonces simplemente se pasará al próximo ítem iterando el índice actual. Se manda a llamar la función **play()** (esta función se encuentra detallada en la pagina: **Funciones Mixer y VLC**) y se cambia la información de la interfaz con la función **changeInformation()** (esta función tiene su propio apartado).
 ```py
@@ -213,4 +213,97 @@ def nextPressed(self):
     self.changeInformation(albumCover, duration)
     self.timerOled.start(1000)
 ```
+### rewindPressed()
+Esta función modifica el elemento del indice actual de la lista, cambiando su color a blanco para así poder identificar que el ítem que se encuentra actualmente reproduciendo cambiará por lo que la reproducción pasará a otra canción, se cambia el _offset_ a 0 para mostrar que la canción se esta iniciando. Esto únicamente pasará si es que el tiempo transcurrido de la canción es menor a los 5 segundos, esto es debido a que al estar en este rango de tiempo la canción cambiara pasando a la canción anterior (o una canción con indice aleatorio en caso de que el botón _random song_ se encuentre activado).
+
+En caso de que el tiempo transcurrido de la canción haya superado los 5 segundos, la canción se reiniciara, manteniendo el mismo indice de la canción para que se "repita", se establece _isPause_ como falso para que así se reproduzca la canción automáticamente. Se manda a llamar la función **play()** (esta función se encuentra detallada en la pagina: **Funciones Mixer y VLC**) y se cambia la información de la interfaz con la función **changeInformation()** (esta función tiene su propio apartado).
+```py
+def rewindPressed(self):
+    self.offset = 0
+    songDuration = Functions.getPlayTime(self.isPaused)//1000
+    if songDuration <= 5:
+        self.changeList(QtGui.QColor(255,255,255))
+        if self.button_Random.isChecked() == True == True:
+            self.currentSong = random.randint(0, len(self.songs) - 1)
+        else: 
+            self.currentSong -= 1
+            if self.currentSong < 0:
+                self.currentSong = len(self.songs) - 1
+        self.button_Play.setChecked(True)
+        retoOLED.previousOled()
+    else:
+        self.currentSong = self.currentSong
+    self.isPaused = False
+    self.isPaused, self.songTitle, self.songArtist, self.songAlbum, albumCover, duration = Functions.play(self.songs[self.currentSong], self.isPaused, self.images)
+    self.changeInformation(albumCover, duration)
+    self.timerOled.start(1000)
+```
+
 ### playPressed()
+Esta funcióm define si es que se selecciono el botón mediante la Interfaz o con el teclado matricial. Cuando el botón es accionado, se muestra en el monitor Oled el signo de reproducción y usando la función **play()** (el funcionamiento de esta función se encuentra explicado en al pagina: Funciones **Mixer y VLC**).y se actualiza la información con la función **changeInformation()** (esta función tiene su propio apartado). En caso de que el botón se encuentre desactivado, en el monitor OLED se mostrará el botón de pausa y se determinará el nuevo valor del atributo _isPaused_.
+```py
+def playPressed(self, inputGui):
+    if  not inputGui:
+        self.button_Play.setChecked(not self.button_Play.isChecked())
+
+    if self.button_Play.isChecked() == True:
+        retoOLED.playOled()
+        self.isPaused, self.songTitle, self.songArtist, self.songAlbum, albumCover, duration = Functions.play(self.songs[self.currentSong], self.isPaused, self.images)
+        self.changeInformation(albumCover, duration)
+    else:
+        retoOLED.pauseOled()
+        self.isPaused = Functions.pause(self.isPaused)
+    self.timerOled.start(1000)
+```
+### randomPressed
+Esta función detecta si es que se ha accionado este botón mediante la interfaz o con el teclado matricial. En caso de que haya sido con el teclado matricial cambia el valor del botón para que así se modifique su imagen sin la necesidad de interactuar directamente con la interfaz. 
+Esto permitirá que las funciones que se encargan de los botones _previous song_ y _next song_ modifiquen su comportamiento, en este caso, que se avance o se retroceda a una canción aleatoria. 
+En la pantalla OLED se muestra el botón.
+```py
+def randomPressed(self, inputGui):
+    if not inputGui:
+        self.button_Random.setChecked(not self.button_Random.isChecked())
+    retoOLED.randomOled()
+    self.timerOled.start(1000)
+```
+### repeatPressed
+Esta función detecta si es que se ha accionado este botón mediante la interfaz o con el teclado matricial. En caso de que haya sido con el teclado matricial cambia el valor del botón para que así se modifique su imagen sin la necesidad de interactuar directamente con la interfaz. 
+Esto permitirá que la función que se encarga del botón  _next song_ modifique su comportamiento, en este caso, que al terminar la canción si es que se encuentra activado se repita. 
+En la pantalla OLED se muestra el botón.
+```py
+def repeatPressed(self, inputGui):
+    if not inputGui:
+        self.button_Repeat.setChecked(not self.button_Repeat.isChecked())
+
+    retoOLED.repeatOled()
+    self.timerOled.start(1000)
+```
+## Funciones changeInformation() y changeList()
+Estas 2 funciones se encuentran en este apartado debido a que estas 2 funciones son la base de la interfaz, ya que son ambas las que modifican todo el aspecto de ella, además estas funciones son importantes ya que el uso de todos los botones generan un cambio en la interfaz.
+
+* **changeInformation():**
+Lo primero que realiza la función es cambiar la _StyleSheet_ del _label_ por la imagen del álbum de la canción que se encuentra reproduciendo.
+Se modifican unos _labels_ que contienen el titulo de la canción y y el artista, se modifica el valor del _slider_ que contiene el _Playtime_ de la canción actual para que así coincida con su valor máximo y usando esta misma duración asignamos los minutos y segundos con el formato (0:00)a la _label_ que contiene la duración total de la canción. Finalmente se llama a la función **changeList()** para modificar el ítem en la lista cambiándolo de color.
+```py
+def changeInformation(self, albumCover, duration):
+    self.label.setStyleSheet("border-image: url(:/newPrefix/"+albumCover+");\n")
+    self.label_2.setText(self.songTitle)
+    self.label_3.setText(self.songArtist)
+    self.slider_MusicDuration.setMaximum(duration)
+    minutes, seconds = divmod(duration, 60)
+    self.label_SoundEnd.setText('{:2d}:{:02d}'.format(minutes, seconds))
+    self.changeList(QtGui.QColor(119,221,119))
+```
+* **changeList():**
+Esta función modifica la _List WIdget_. Para modificar la lista hace uso de un ítem.  Este ítem se crea como un string, el primer dato es el indice de la canción con formato (00), se agrega el titulo de la canción y el artista.
+Se hace un reemplazo, el ítem que se encuentra originalmente en la lista es retirado de esta. El nuevo ítem creado en esta función se le asigna un color verde para así poder mostrar gráficamente que este ítem el que se esta reproduciendo, el nuevo ítem se ingresa en el mismo lugar en el que fue retirado el ítem anterior.
+```py
+def changeList(self, color):
+    audiofile = eyed3.load(self.songs[self.currentSong])
+    item = "{:02d}".format(self.currentSong) + " " + str(audiofile.tag.title) + " - " + str(audiofile.tag.artist)
+    i = QtWidgets.QListWidgetItem(item)
+    self.listWidget.takeItem(self.currentSong)
+    i.setForeground(color)
+    self.listWidget.insertItem(self.currentSong, i)
+    self.timerOled.start(1000)
+```
